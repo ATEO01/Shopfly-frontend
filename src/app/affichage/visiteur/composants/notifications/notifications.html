@@ -1,0 +1,41 @@
+<!-- Icône cloche avec badge -->
+<div class="relative">
+  <button (click)="ouvrirModal()" class="relative">
+    <i class="fas fa-bell text-xl text-white hover:text-blue-200 hover:cursor-pointer transition"></i>
+  </button>
+</div>
+
+<!-- Modal notifications -->
+@if (modalVisible) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" (click)="fermerModal()">
+    <div class="bg-white rounded-xl max-w-2xl w-full max-h-[80vh] flex flex-col" (click)="$event.stopPropagation()">
+      
+      <!-- En-tête -->
+      <div class="sticky top-0 bg-white border-b px-6 py-4 rounded-t-xl">
+        <div class="flex justify-between items-center">
+          <h2 class="text-xl font-bold">
+            <i class="fas fa-bell"></i> Notifications
+          </h2>
+          <button (click)="fermerModal()" class="text-gray-600 hover:text-red-600 text-2xl">&times;</button>
+        </div>
+
+          <div class="text-center py-12">
+            <span class="text-5xl text-gray-500"><i class="fas fa-bell"></i></span>
+            <p class="text-gray-500 mt-2"> Veulliez vous connecter pour consulter vos notifications !</p>
+          </div>
+      </div>
+
+      <div class="flex gap-3 p-4">
+        <button (click)="fermer.emit()"
+                class="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-red-300 transition">
+          Annuler
+        </button>
+        <button (click)="allerVersConnexion()"
+                class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+          Se connecter →
+        </button>
+      </div>
+      
+    </div>
+  </div>
+}

@@ -1,0 +1,241 @@
+<div class="min-h-screen bg-gray-50 pb-20">
+  <div class="container mx-auto px-4 py-4">
+    
+    <h1 class="text-2xl font-bold text-gray-800 mb-5"><i class="fas fa-truck"></i> Mes commandes</h1>
+    
+    <!-- Filtres -->
+    <div class="flex flex-wrap gap-4 mb-6">
+      <div class="flex-1 min-w-200px">
+        <input type="text" 
+               [(ngModel)]="termeRecherche" 
+               (input)="onRecherche()"
+               placeholder="🔍 Rechercher par n° commande"
+               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+      <div>
+        <select [(ngModel)]="filtreStatut" (change)="onFiltreStatut()"
+                class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+          @for (statut of statutsFiltres; track statut.valeur) {
+            <option [value]="statut.valeur">{{ statut.label }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    @if (chargement) {
+      <div class="flex justify-center py-12">
+        <div class="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    }
+    
+    @if (!chargement && commandesFiltres.length === 0) {
+      <div class="text-center py-12">
+        <span class="text-6xl"><i class="fas fa-truck"></i></span>
+        <p class="text-gray-500 mt-4">Vous n'avez pas encore de commande</p>
+        <a routerLink="/client/produits" 
+           class="inline-block mt-4 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+          Commencer mes achats
+        </a>
+      </div>
+    }
+    
+    @if (!chargement && commandesFiltres.length > 0) {
+      <div class="space-y-4">
+        @for (commande of commandesFiltres; track commande.id) {
+          @if(commande.statut !== 'ANNULEE'){
+          <div class="bg-white rounded-xl shadow-md overflow-hidden transform hover:-translate-y-1"
+               (click)="ouvrirModalDetails(commande)">
+            
+            <!-- En-tête commande -->
+            <div class="p-4 border-b flex flex-wrap justify-between items-center gap-3">
+              <div class="flex items-center gap-3">
+                <span class="font-bold text-lg">#{{ commande.id }}</span>
+                <span [class]="'px-2 py-1 rounded-full text-xs font-semibold ' + getStatutClass(commande.statut)">
+                  {{ getStatutIcone(commande.statut) }} {{ getStatutLabel(commande.statut) }}
+                </span>
+              </div>
+              <div class="text-right">
+                <div class="font-bold text-lg text-blue-600">{{ commande.montantTotal }} Fcfa</div>
+                <div class="text-xs text-gray-400">{{ formaterDate(commande.dateCommande) }}</div>
+              </div>
+            </div>
+            
+            <!-- Corps commande -->
+            <div class="p-4">
+              <div class="text-sm text-gray-500 mb-3">
+                <i class="fas fa-box"></i> {{ commande.items.length }} article(s)<br>
+                <i class="fas fa-location-dot"></i> {{ commande.adresseLivraison }}
+              </div>
+              
+              <div class="flex gap-3 " (click)="$event.stopPropagation()">
+                
+                @if (commande.statut === 'EN_ATTENTE') {
+                  <button (click)="ouvrirModalPaiement(commande)" 
+                          class="px-4 py-2 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700">
+                    💳 Payer
+                  </button>
+                  <button (click)="annulerCommande(commande.id)"
+                          class="px-4 py-2 bg-red-500 text-white rounded-lg text-sm hover:bg-red-600">
+                    Annuler
+                  </button>
+                }
+              </div>
+            </div>
+            
+          </div>
+        }
+        }
+      </div>
+    }
+    
+  </div>
+</div>
+
+<!--  Modal détails de commande -->
+@if (modalDetailsVisible && commandeSelectionnee) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" (click)="fermerModalDetails()">
+    <div class="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" (click)="$event.stopPropagation()">
+      <!-- $event.stopPropagation() ici sert a délimiter le clic précédent c'est à dire que le click précédent sera appliquer aux éléments externe au div -->
+      
+      <div class="sticky top-0 bg-blue-600 border-b px-6 py-4 flex justify-between items-center">
+        <div>
+          <h2 class="text-xl text-white font-bold">Commande #{{ commandeSelectionnee.id }}</h2>
+          <p class="text-gray-100 text-sm">{{ formaterDate(commandeSelectionnee.dateCommande) }}</p>
+        </div>
+        <button (click)="fermerModalDetails()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+      </div>
+      
+      <div class="p-6">
+        
+        <!-- Informations -->
+        <div class="mb-6 p-4 bg-gray-50 rounded-lg">
+          <h3 class="font-semibold text-gray-700 mb-2">📋 Informations</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div>
+              <span class="text-gray-500">Statut:</span>
+              <span [class]="'ml-2 px-2 py-1 rounded-full text-xs font-semibold ' + getStatutClass(commandeSelectionnee.statut)">
+                {{ getStatutIcone(commandeSelectionnee.statut) }} {{ getStatutLabel(commandeSelectionnee.statut) }}
+              </span>
+            </div>
+            <div><span class="text-gray-500">Date:</span> {{ formaterDate(commandeSelectionnee.dateCommande) }}</div>
+            <div class="col-span-2"><span class="text-gray-500">Adresse de livraison:</span> {{ commandeSelectionnee.adresseLivraison }}</div>
+          </div>
+        </div>
+        
+        <!-- Produits -->
+        <h3 class="font-semibold text-gray-700 mb-3"><i class="fas fa-box"></i> Produits commandés</h3>
+        <div class="space-y-2">
+          @for (item of commandeSelectionnee.items; track item.id) {
+            <div class="flex justify-between items-center py-2 border-b">
+              <div>
+                <span class="font-medium">{{ item.produitNom }}</span>
+                <span class="text-gray-500 text-sm ml-2">x{{ item.quantite }}</span>
+              </div>
+              <div class="font-semibold">{{ item.sousTotal }} Fcfa</div>
+            </div>
+          }
+        </div>
+        
+        <!-- Total -->
+        <div class="flex justify-between items-center mt-4 pt-3 border-t-2">
+          <span class="font-bold text-lg">Total</span>
+          <span class="font-bold text-xl text-blue-600">{{ commandeSelectionnee.montantTotal }} Fcfa</span>
+        </div>
+        
+        <!-- Messages contextuels -->
+        @if (commandeSelectionnee.statut === 'ANNULEE') {
+          <div class="mt-4 p-3 bg-red-50 rounded-lg">
+            <p class="text-sm text-red-600">❌ Cette commande a été annulée.</p>
+          </div>
+        }
+        
+        @if (commandeSelectionnee.statut === 'LIVRE') {
+          <div class="mt-4 p-3 bg-green-50 rounded-lg">
+            <p class="text-sm text-green-600">✅ Cette commande a été livrée avec succès.</p>
+          </div>
+        }
+        
+      </div>
+      
+      <div class="sticky bottom-0 bg-gray-50 border-t px-6 py-4 flex justify-end">
+        <button (click)="fermerModalDetails()" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-red-300">
+          Fermer
+        </button>
+      </div>
+      
+    </div>
+  </div>
+}
+
+<!-- Modal de paiement -->
+@if (modalPaiementVisible && commandeEnCours) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" (click)="fermerModalPaiement()">
+    <div class="bg-white rounded-xl max-w-md w-full" (click)="$event.stopPropagation()">
+      
+      <div class="bg-blue-600 text-white px-6 py-4 rounded-t-xl">
+        <h2 class="text-xl font-bold"><i class="fas fa-credit-card"></i> Paiement de la commande</h2>
+        <p class="text-sm text-blue-100">Commande #{{ commandeEnCours.id }} - {{ commandeEnCours.montantTotal }} Fcfa</p>
+      </div>
+      
+      <div class="p-6">
+        
+        @if (erreurPaiement) {
+          <div class="bg-red-100 border border-red-400 text-red-700 px-3 py-2 rounded-lg mb-4 text-sm">
+            ❌ {{ erreurPaiement }}
+          </div>
+        }
+        
+        <div class="space-y-4">
+          <!-- Opérateur -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Opérateur</label>
+            <div class="flex gap-4">
+              <label class="flex items-center gap-2 cursor-pointer p-3 border rounded-lg flex-1">
+                <input type="radio" [(ngModel)]="moyenPaiement" value="MTN" class="w-4 h-4">
+                <span><i class="fas fa-signal"></i> MTN Money</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer p-3 border rounded-lg flex-1">
+                <input type="radio" [(ngModel)]="moyenPaiement" value="ORANGE" class="w-4 h-4">
+                <span><i class="fas fa-chart-line"></i> Orange Money</span>
+              </label>
+            </div>
+          </div>
+          
+          <!-- Numéro de téléphone -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Numéro de téléphone</label>
+            <div class="flex">
+              <span class="inline-flex items-center px-3 bg-gray-100 border border-r-0 rounded-l-lg">+237</span>
+              <input type="tel" [(ngModel)]="numeroTelephone" placeholder="6XXXXXXXX"
+                     class="flex-1 px-3 py-2 border rounded-r-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+            <p class="text-xs text-gray-400 mt-1">Entrez le numéro utilisé pour Mobile Money</p>
+          </div>
+          
+          <!-- Montant -->
+          <div class="bg-blue-50 p-3 rounded-lg">
+            <p class="text-sm text-blue-700">💰 Montant à payer: <strong>{{ commandeEnCours.montantTotal }} Fcfa</strong></p>
+          </div>
+        </div>
+        
+        <div class="flex gap-3 mt-6">
+          <button (click)="fermerModalPaiement()" 
+                  class="flex-1 py-2 border border-gray-300 rounded-lg hover:bg-red-300 transition">
+            Annuler
+          </button>
+          <button (click)="simulerPaiement()" 
+                  [disabled]="paiementEnCours"
+                  class="flex-1 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition disabled:opacity-50">
+            @if (paiementEnCours) {
+              <span><i class="fas fa-spinner fa-spin"></i> Paiement...</span>
+            } @else {
+              <span><i class="fas fa-check"></i> Payer</span>
+            }
+          </button>
+        </div>
+        
+      </div>
+      
+    </div>
+  </div>
+}

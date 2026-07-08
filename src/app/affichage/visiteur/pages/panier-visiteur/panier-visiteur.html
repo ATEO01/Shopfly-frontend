@@ -1,0 +1,103 @@
+<div class="min-h-screen bg-gray-50 pb-20">
+  <div class="container mx-auto px-4 py-6">
+    
+    <h1 class="text-2xl font-bold text-gray-800 mb-5"><i class="fas fa-shopping-cart"></i> Mon panier</h1>
+    
+    @if (panier.items.length === 0) {
+      <div class="text-center py-12">
+        <span class="text-6xl"><i class="fas fa-shopping-cart"></i></span>
+        <p class="text-gray-500 mt-4">Votre panier est vide</p>
+        <a routerLink="/visiteur/produits-visiteur" 
+           class="inline-block mt-4 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+          Découvrir nos produits
+        </a>
+      </div>
+    }
+    
+    @if (panier.items.length > 0) {
+      <div class="lg:flex lg:gap-6">
+        
+        <!-- Liste des articles -->
+        <div class="lg:flex-1 space-y-3">
+          @for (item of panier.items; track item.id) {
+            <div class="bg-white rounded-xl shadow-sm p-4">
+              <div class="flex justify-between items-center">
+                <div class="flex-1">
+                  <h3 class="font-semibold">{{ item.produitNom }}</h3>
+                  <div class="text-blue-600 font-bold">{{ item.prix }} Fcfa</div>
+                </div>
+                <!-- @if (erreurMessage) {
+                  <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-4">
+                    ❌ {{ erreurMessage }}
+                  </div>
+                } -->
+                <div class="flex items-center gap-3">
+                  <div class="flex items-center border rounded-lg">
+                    <button (click)="diminuer(item)" 
+                            class="w-7 h-7 sm:w-8 sm:h-8 text-blue-600 rounded-lg hover:bg-gray-100  transition text-lg"
+                            >
+                      -
+                    </button>
+                    <input type="number" 
+                           [value]="item.quantite"
+                           (change)="changerQuantite(item, $event)"
+                           min="1"
+                           class="w-12 sm:w-16 text-center border-x py-1 text-sm sm:text-base focus:outline-none focus:ring-0"
+                           >
+                    <button (click)="augmenter(item)" 
+                            class="w-7 h-7 sm:w-8 sm:h-8 text-blue-600 rounded-lg hover:bg-gray-100 transition text-lg"
+                            >
+                      +
+                    </button>
+                  </div>
+                    <div class="font-bold">{{ item.sousTotal }} Fcfa</div>
+                    <button (click)="supprimerArticle(item)" 
+                          class="text-red-500 hover:text-red-700 transition">
+                          <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+              </div>
+            </div>
+          }
+          
+          <!-- Bouton vider le panier -->
+          <button (click)="viderPanier()" 
+                  class="p-4 w-full bg-red-500 text-white items-center rounded-lg text-sm hover:bg-red-700 transition">
+            <i class="fas fa-trash"></i> Vider le panier
+          </button>
+        </div>
+        
+        <!-- Résumé -->
+        <div class="lg:w-80 mt-5 lg:mt-0">
+          <div class="bg-white rounded-xl shadow-sm p-5 sticky top-20">
+            <h2 class="font-bold text-lg mb-4">Résumé</h2>
+            <div class="flex justify-between py-2">
+              <span>Nombre d'articles</span>
+              <span>{{ panier.nombreArticles }}</span>
+            </div>
+            <div class="flex justify-between py-2 border-t">
+              <span class="font-bold">Total</span>
+              <span class="font-bold text-xl text-blue-600">{{ panier.total }} Fcfa</span>
+            </div>
+            <button (click)="ouvrirModalConnexion()" 
+                    class="w-full mt-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+              Passer la commande →
+            </button>
+            <p class="text-xs text-gray-400 text-center mt-2">
+              Connectez-vous pour finaliser votre commande
+            </p>
+          </div>
+        </div>
+        
+      </div>
+    }
+    
+  </div>
+</div>
+
+<!-- Modal connexion -->
+<app-modal-connexion 
+  [visible]="modalVisible"
+  [message]="messageModal"
+  (fermer)="fermerModal()">
+</app-modal-connexion>

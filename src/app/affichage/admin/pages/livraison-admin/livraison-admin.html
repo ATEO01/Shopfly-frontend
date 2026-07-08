@@ -1,0 +1,144 @@
+<div class="min-h-screen bg-gray-50 pb-20">
+  <div class="container mx-auto px-4 py-6">
+    
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-2xl font-bold text-gray-800"><i class="fas fa-truck-fast"></i> Gestion des livraisons</h1>
+      <button (click)="ouvrirModal()" 
+              class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+        + Nouvelle livraison
+      </button>
+    </div>
+    
+    <!-- Chargement -->
+    @if (chargement) {
+      <div class="flex justify-center py-12">
+        <div class="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    }
+    
+    <!-- Liste des livraisons -->
+    @if (!chargement && livraisons.length === 0) {
+      <div class="text-center py-12">
+        <span class="text-6xl text-shadow-gray-500"><i class="fas fa-truck-fast"></i></span>
+        <p class="text-gray-500 mt-4">Aucune livraison</p>
+        <button (click)="ouvrirModal()" class="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg">
+          Créer la première livraison
+        </button>
+      </div>
+    }
+    
+    @if (!chargement && livraisons.length > 0) {
+      <div class="space-y-4">
+        @for (livraison of livraisons; track livraison.id) {
+          <div class="bg-white rounded-xl shadow-md overflow-hidden">
+            <div class="p-4 border-b flex justify-between items-center">
+              <div class="flex items-center gap-3">
+                <span class="font-bold text-lg">{{ livraison.reference }}</span>
+                <span [class]="'px-2 py-1 rounded-full text-xs font-semibold ' + getStatutClass(livraison.statut)">
+                  {{ getStatutIcone(livraison.statut) }} {{ livraison.statut }}
+                </span>
+              </div>
+              <div class="text-right">
+                <div class="text-sm text-gray-500">{{ formaterDate(livraison.dateCreation) }}</div>
+                @if (livraison.statut === 'PAS_TERMINEE') {
+                  <button (click)="changerStatut(livraison, 'TERMINEE')"
+                          class="mt-1 text-sm text-green-600 hover:text-green-700">
+                    Marquer terminée
+                  </button>
+                }
+              </div>
+            </div>
+            <div class="p-4">
+              <div class="text-sm text-gray-600 mb-2">
+                📦 {{ livraison.commandes.length }} commande(s)
+              </div>
+              <div class="space-y-2">
+                @for (commande of livraison.commandes; track commande.id) {
+                  <div class="bg-gray-50 rounded-lg p-3">
+                    <div class="flex justify-between items-center">
+                      <div>
+                        <span class="font-medium">#{{ commande.reference }}</span>
+                        <span class="text-gray-500 text-sm ml-2">{{ commande.clientNom }}</span>
+                      </div>
+                      <div class="text-right">
+                        <div class="font-semibold">{{ commande.montantTotal }} Fcfa</div>
+                        <div class="text-xs text-gray-400">{{ commande.adresseLivraison }}</div>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+    
+  </div>
+</div>
+
+<!-- Modal nouvelle livraison -->
+@if (modalVisible) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" (click)="fermerModal()">
+    <div class="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" (click)="$event.stopPropagation()">
+      
+      <div class="sticky top-0 bg-white border-b px-6 py-4">
+        <h2 class="text-xl font-bold"><i class="fas fa-plus-circle"></i> Nouvelle livraison</h2>
+        <p class="text-gray-500 text-sm">Sélectionnez les commandes à livrer</p>
+      </div>
+      
+      <div class="p-6">
+        @if (commandesDisponibles.length === 0) {
+          <div class="text-center py-8">
+            <span class="text-4xl"><i class="fas fa-truck"></i></span>
+            <p class="text-gray-500 mt-2">Aucune commande disponible</p>
+            <p class="text-gray-400 text-sm">Seules les commandes payées avec le statut prête</p>
+          </div>
+        }
+        
+        <div class="space-y-3">
+          @for (commande of commandesDisponibles; track commande.id) {
+            <div class="border rounded-lg p-4 cursor-pointer hover:bg-gray-50 transition"
+                 (click)="toggleCommande(commande.id)">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <input type="checkbox" 
+                         [checked]="estSelectionnee(commande.id)"
+                         (click)="$event.stopPropagation(); toggleCommande(commande.id)"
+                         class="w-5 h-5 text-blue-600 rounded">
+                         
+                  <div>
+                    <div class="font-semibold">{{ commande.reference }}</div>
+                    <div class="text-sm text-gray-500">{{ commande.clientNom }}</div>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="font-bold text-blue-600">{{ commande.montantTotal }} Fcfa</div>
+                  <div class="text-xs text-gray-400">{{ commande.adresseLivraison }}</div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+        
+        <div class="mt-6 flex justify-between items-center">
+          <div class="text-sm text-gray-500">
+            {{ commandesSelectionnees.size }} commande(s) sélectionnée(s)
+          </div>
+          <button (click)="ajouterLivraison()"
+                  [disabled]="commandesSelectionnees.size === 0"
+                  class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50">
+            <i class="fas fa-check"></i> Créer la livraison
+          </button>
+        </div>
+      </div>
+      
+      <div class="sticky bottom-0 bg-gray-50 border-t px-6 py-4 flex justify-end">
+        <button (click)="fermerModal()" class="px-4 py-2 border rounded-lg hover:bg-gray-100">
+          Fermer
+        </button>
+      </div>
+      
+    </div>
+  </div>
+}

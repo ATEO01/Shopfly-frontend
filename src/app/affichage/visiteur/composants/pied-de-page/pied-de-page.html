@@ -1,0 +1,15 @@
+<nav class="fixed bottom-0 left-0 right-0 bg-gradient-to-br from-blue-600 to-blue-800 border-t border-gray-200 shadow-lg z-40">
+  <div class="flex justify-around items-center py-2 max-w-md mx-auto">
+    
+    <a *ngFor="let menu of menus"
+       [routerLink]="menu.route"
+       routerLinkActive="text-white bg-orange-500"
+       class="flex flex-col items-center px-6 py-2 rounded-xl transition-colors">
+      
+      <i [class]="menu.icone"></i>
+      <span class="text-xs mt-1 font-medium">{{ menu.label }}</span>
+      
+    </a>
+    
+  </div>
+</nav>

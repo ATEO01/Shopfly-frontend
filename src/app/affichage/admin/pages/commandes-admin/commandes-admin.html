@@ -1,0 +1,212 @@
+<div class="min-h-screen bg-gray-50 pb-20">
+  <div class="container mx-auto px-4 py-6">
+    
+    <h1 class="text-2xl font-bold text-gray-800 mb-6"><i class="fas fa-truck"></i> Gestion des commandes</h1>
+    
+    <!-- Filtres -->
+    <div class="flex flex-wrap gap-4 mb-6">
+      <div class="flex-1 min-w-200px">
+        <input type="text" 
+               [(ngModel)]="termeRecherche" 
+               (input)="onRecherche()"
+               placeholder="🔍 Rechercher par client, email ou n° commande..."
+               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+      <div>
+        <select [(ngModel)]="filtreStatut" (change)="onFiltreStatut()"
+                class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+          @for (statut of statutsFiltres; track statut.valeur) {
+            <option [value]="statut.valeur">{{ statut.label }}</option>
+          }
+        </select>
+      </div>
+    </div>
+    
+    <!-- Chargement -->
+    @if (chargement) {
+      <div class="flex justify-center py-12">
+        <div class="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    }
+    
+    <!-- Liste des commandes -->
+    @if (!chargement && commandesFiltres.length === 0) {
+      <div class="text-center py-12">
+        <span class="text-6xl text-gray-500"><i class="fas fa-truck"></i></span>
+        <p class="text-gray-500 mt-4">Aucune commande trouvée</p>
+      </div>
+    }
+    
+    @if (!chargement && commandesFiltres.length > 0) {
+      <div class="space-y-4">
+        @for (commande of commandesFiltres; track commande.id) {
+          @if(commande.statut !== 'ANNULEE'){
+          <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition cursor-pointer transform hover:-translate-y-1"
+               (click)="ouvrirModal(commande)">
+            
+            <!-- En-tête commande -->
+            <div class="p-4 border-b flex flex-wrap justify-between items-center gap-3">
+              <div class="flex items-center gap-3">
+                <span class="font-bold text-lg">#{{ commande.id }}</span>
+                <span [class]="'px-2 py-1 rounded-full text-xs font-semibold ' + getStatutClass(commande.statut)">
+                  {{ getStatutIcone(commande.statut) }} {{ getStatutLabel(commande.statut) }}
+                </span>
+              </div>
+              <div class="text-right">
+                <div class="font-bold text-lg text-blue-600">{{ commande.montantTotal }} Fcfa</div>
+                <div class="text-xs text-gray-400">{{ formaterDate(commande.dateCommande) }}</div>
+              </div>
+            </div>
+            
+            <!-- Infos client -->
+            <div class="p-4">
+              <div class="flex flex-wrap justify-between items-center gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-gray-500"><i class="fas fa-user"></i> Client:</span>
+                    <span class="font-semibold">{{ commande.utilisateurNom }}</span>
+                  </div>
+                  <div class="text-sm text-gray-500 mt-1"><i class="fas fa-envelope-open"></i> {{ commande.utilisateurEmail }}</div>
+                  @if (commande.adresseLivraison) {
+                    <div class="text-sm text-gray-500 mt-1"><i class="fas fa-location-dot"></i> {{ commande.adresseLivraison }}</div>
+                  }
+                </div>
+                <div class="text-sm text-gray-500">
+                  <i class="fas fa-box"></i> {{ commande.items.length }} article(s)
+                </div>
+              </div>
+            </div>
+            
+          </div>
+        }
+        }
+      </div>
+    }
+    
+  </div>
+</div>
+
+<!-- Modal détails commande -->
+@if (modalVisible && commandeSelectionnee) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" (click)="fermerModal()">
+    <div class="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" (click)="$event.stopPropagation()">
+      
+      <!-- En-tête modal -->
+      <div class="sticky top-0 bg-blue-600 border-b px-6 py-4 flex justify-between items-center">
+        <div>
+          <h2 class="text-xl text-white font-bold">Commande #{{ commandeSelectionnee.id }}</h2>
+          <p class="text-gray-100 text-sm">{{ formaterDate(commandeSelectionnee.dateCommande) }}</p>
+        </div>
+        <button (click)="fermerModal()" class="text-white hover:text-red-600 text-2xl">&times;</button>
+      </div>
+      
+      <!-- Corps modal -->
+      <div class="p-6">
+        
+        <!-- Client -->
+        <div class="mb-6 p-4 bg-gray-50 rounded-lg">
+          <h3 class="font-semibold text-gray-700 mb-2"><i class="fas fa-user"></i> Informations client</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div><span class="text-gray-500">Nom:</span> {{ commandeSelectionnee.utilisateurNom }}</div>
+            <div><span class="text-gray-500">Email:</span> {{ commandeSelectionnee.utilisateurEmail }}</div>
+            @if (commandeSelectionnee.adresseLivraison) {
+              <div class="col-span-2"><span class="text-gray-500">Adresse:</span> {{ commandeSelectionnee.adresseLivraison }}</div>
+            }
+          </div>
+        </div>
+      
+        <!-- Changement de statut -->
+        <div class="mb-6 p-4 bg-gray-50 rounded-lg">
+          <h3 class="font-semibold text-gray-700 mb-3"><i class="fas fa-circle-check"></i> Changer le statut</h3>
+  
+            <div class="flex flex-wrap gap-3 items-center">
+              <select [(ngModel)]="nouveauStatut" 
+                      class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        @for (statut of statutsDisponibles; track statut.valeur) {
+                          <option [value]="statut.valeur">{{ statut.label }}</option>
+                        }
+              </select>
+    
+              <button (click)="changerStatut()" 
+                      class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                      Appliquer
+              </button>
+        </div>
+  
+        <!-- Aperçu du changement -->
+        @if (nouveauStatut !== commandeSelectionnee.statut) {
+          <div class="mt-2 text-sm">
+            <span class="text-gray-500">Changement: </span>
+            <span [class]="'px-1 py-0.5 rounded text-xs ' + getStatutClass(commandeSelectionnee.statut)">
+              {{ getStatutLabel(commandeSelectionnee.statut) }}
+            </span>
+            <span class="mx-1">→</span>
+            <span [class]="'px-1 py-0.5 rounded text-xs ' + getStatutClass(nouveauStatut)">
+              {{ getStatutLabel(nouveauStatut) }}
+            </span>
+          </div>
+       }
+</div>
+
+        <!-- Statut actuel -->
+        <div class="mb-6">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="font-semibold text-gray-700">Statut actuel:</span>
+            <span [class]="'px-2 py-1 rounded-full text-xs font-semibold ' + getStatutClass(commandeSelectionnee.statut)">
+              {{ getStatutIcone(commandeSelectionnee.statut) }} {{ getStatutLabel(commandeSelectionnee.statut) }}
+            </span>
+          </div>
+        </div>
+        
+        <!-- Actions (admin) -->
+        @if (commandeSelectionnee.statut === 'EN_COURS_DE_PREPARATION') {
+          <div class="mb-6 p-4 bg-blue-50 rounded-lg">
+            <h3 class="font-semibold text-gray-700 mb-3">⚡ Actions</h3>
+            <button (click)="marquerPret(commandeSelectionnee)" 
+                    class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
+              ✅ Marquer comme prête
+            </button>
+          </div>
+        }
+        
+        @if (commandeSelectionnee.statut === 'EN_ATTENTE') {
+          <div class="mb-6 p-4 bg-red-50 rounded-lg">
+            <button (click)="annulerCommande(commandeSelectionnee)" 
+                    class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">
+              ❌ Annuler la commande
+            </button>
+          </div>
+        }
+        
+        <!-- Produits -->
+        <h3 class="font-semibold text-gray-700 mb-3">🛍️ Produits commandés</h3>
+        <div class="space-y-2">
+          @for (item of commandeSelectionnee.items; track item.id) {
+            <div class="flex justify-between items-center py-2 border-b">
+              <div>
+                <span class="font-medium">{{ item.produitNom }}</span>
+                <span class="text-gray-500 text-sm ml-2">x{{ item.quantite }}</span>
+              </div>
+              <div class="font-semibold">{{ item.sousTotal }} Fcfa</div>
+            </div>
+          }
+        </div>
+        
+        <!-- Total -->
+        <div class="flex justify-between items-center mt-4 pt-3 border-t-2">
+          <span class="font-bold text-lg">Total</span>
+          <span class="font-bold text-xl text-blue-600">{{ commandeSelectionnee.montantTotal }} Fcfa</span>
+        </div>
+        
+      </div>
+      
+      <!-- Pied modal -->
+      <div class="sticky bottom-0 bg-gray-50 border-t px-6 py-4 flex justify-end">
+        <button (click)="fermerModal()" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-red-300 transition">
+          Fermer
+        </button>
+      </div>
+      
+    </div>
+  </div>
+}

@@ -1,0 +1,45 @@
+<div class="bg-gray-50 min-h-screen">
+  
+  <!-- Bannière -->
+  <div class="relative h-96 flex items-center justify-center bg-gradient-to-br from-blue-600 to-blue-800 text-white">
+    <div class="text-center">
+      <h1 class="text-5xl font-bold mb-4">Bienvenue chez Shopfly</h1>
+      <p class="text-xl mb-6">Votre supermarché en ligne, fraîcheur et qualité</p>
+      <a routerLink="/visiteur/produits-visiteur" class="px-8 py-3 bg-orange-500 rounded-full font-semibold hover:bg-orange-600">
+        Découvrir nos produits →
+      </a>
+    </div>
+  </div>
+  
+  <div class="container mx-auto px-4 py-12">
+    
+    <div class="text-center mb-12">
+      <h2 class="text-3xl font-bold text-gray-800 mb-4">Qui sommes-nous ?</h2>
+      <p class="text-gray-600 max-w-2xl mx-auto">
+        Shopfly est votre supermarché en ligne engagé pour des produits frais, locaux et de qualité.
+      </p>
+    </div>
+    
+    <div class="mb-12">
+      <h2 class="text-2xl font-bold text-center mb-6">Nos catégories</h2>
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div *ngFor="let cat of categories" class="text-center p-4 bg-white rounded-xl shadow-sm">
+          <span class="text-4xl block mb-2">{{ cat.icone }}</span>
+          <span class="text-sm">{{ cat.nom }}</span>
+        </div>
+      </div>
+    </div>
+    
+    <div>
+      <h2 class="text-2xl font-bold text-center mb-6">Pourquoi nous choisir ?</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div *ngFor="let a of avantages" class="text-center p-6 bg-white rounded-xl shadow-sm">
+          <span class="text-4xl block mb-3">{{ a.icone }}</span>
+          <h3 class="font-semibold mb-2">{{ a.titre }}</h3>
+          <p class="text-gray-500 text-sm">{{ a.description }}</p>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+</div>

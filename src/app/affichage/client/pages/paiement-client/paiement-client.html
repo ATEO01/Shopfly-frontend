@@ -1,0 +1,195 @@
+<div class="min-h-screen bg-gray-50 pb-20">
+  <div class="container mx-auto px-3 sm:px-4 py-3 sm:py-4">
+    
+    <h1 class="text-xl sm:text-2xl font-bold text-gray-800 mb-4 sm:mb-5">
+      <i class="fas fa-credit-card"></i> Paiement de la commande
+    </h1>
+    
+    @if (erreurMessage) {
+      <div class="bg-red-100 border border-red-400 text-red-700 px-3 py-2 rounded-lg mb-4 text-sm">
+        ❌ {{ erreurMessage }}
+      </div>
+    }
+    
+    @if (chargement) {
+      <div class="flex justify-center py-12">
+        <div class="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    }
+    
+    <!-- Etape 1 : Récapitulatif -->
+    @if (etape === 'recap' && !chargement && panier.items.length > 0) {
+      <div class="bg-white rounded-xl shadow-sm p-4 sm:p-5">
+        <h2 class="font-bold text-gray-800 mb-3">📋 Récapitulatif</h2>
+        
+        @for (item of panier.items; track item.id) {
+          <div class="flex justify-between py-2 border-b">
+            <div>
+              <span class="font-medium">{{ item.produitNom }}</span>
+              <span class="text-gray-500 text-sm ml-2">x{{ item.quantite }}</span>
+            </div>
+            <div class="font-bold">{{ item.sousTotal }} Fcfa</div>
+          </div>
+        }
+        
+        <div class="flex justify-between pt-3 mt-2 border-t-2">
+          <span class="font-bold">Total</span>
+          <span class="font-bold text-xl text-blue-600">{{ panier.total }} Fcfa</span>
+        </div>
+        
+        <button (click)="passerAdresse()" 
+                class="w-full mt-5 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700">
+          <i class="fas fa-location-dot"></i> Passer à l'adresse
+        </button>
+        <button (click)="annuler()"
+                class="w-full mt-2 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          Annuler
+        </button>
+      </div>
+    }
+    
+    <!-- Etape 2 : Adresse -->
+    @if (etape === 'adresse') {
+      <div class="bg-white rounded-xl shadow-sm p-4 sm:p-5">
+        <h2 class="font-bold text-gray-800 mb-4"><i class="fas fa-location-dot"></i> Adresse de livraison</h2>
+        
+        <div class="space-y-3">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Adresse</label>
+            <input type="text" [(ngModel)]="adresse.adresse" placeholder="Etoug Ebe centre des handicapés"
+                   class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
+          </div>
+          
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Ville</label>
+              <input type="text" [(ngModel)]="adresse.ville" placeholder="Yaoundé"
+                     class="w-full px-3 py-2 border rounded-lg">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Code postal</label>
+              <input type="text" [(ngModel)]="adresse.codePostal" placeholder="00237"
+                     class="w-full px-3 py-2 border rounded-lg">
+            </div>
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Pays</label>
+            <select [(ngModel)]="adresse.pays" class="w-full px-3 py-2 border rounded-lg">
+              <option value="Cameroun">Cameroun</option>
+              <option value="Gabon">Gabon</option>
+              <option value="Côte d'Ivoire">Côte d'Ivoire</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="flex gap-3 mt-5">
+          <button (click)="retour()" 
+                  class="flex-1 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            ← Retour
+          </button>
+          <button (click)="creerCommande()" 
+                  [disabled]="chargement"
+                  class="flex-1 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+            {{ chargement ? 'Création...' : 'Continuer →' }}
+          </button>
+        </div>
+      </div>
+    }
+    
+    <!-- Etape 3 : Paiement -->
+    @if (etape === 'paiement') {
+      <div class="bg-white rounded-xl shadow-sm p-4 sm:p-5">
+        <h2 class="font-bold text-gray-800 mb-4"><i class="fas fa-mobile-alt"></i> Paiement Mobile Money</h2>
+        
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Opérateur</label>
+            <div class="flex gap-4">
+              <label class="flex items-center gap-2 cursor-pointer p-3 border rounded-lg flex-1">
+                <input type="radio" [(ngModel)]="moyenPaiement" value="MTN" class="w-4 h-4">
+                <span><i class="fas fa-signal"></i> MTN Money</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer p-3 border rounded-lg flex-1">
+                <input type="radio" [(ngModel)]="moyenPaiement" value="ORANGE" class="w-4 h-4">
+                <span><i class="fas fa-chart-line"></i> Orange Money</span>
+              </label>
+            </div>
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Numéro de téléphone</label>
+            <div class="flex">
+              <span class="inline-flex items-center px-3 bg-gray-100 border border-r-0 rounded-l-lg">+237</span>
+              <input type="tel" [(ngModel)]="numeroTelephone" placeholder="6XXXXXXXX"
+                     class="flex-1 px-3 py-2 border rounded-r-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+            <p class="text-xs text-gray-400 mt-1">Entrez le numéro utilisé pour Mobile Money</p>
+          </div>
+          
+          <div class="bg-blue-50 p-3 rounded-lg">
+            <p class="text-sm text-blue-700">💰 Montant à payer: <strong>{{ panier.total }} Fcfa</strong></p>
+          </div>
+        </div>
+        
+        <div class="flex gap-3 mt-5">
+          <button (click)="retour()" 
+                  class="flex-1 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            ← Retour
+          </button>
+          <button (click)="simulerPaiement()" 
+                  [disabled]="paiementEnCours"
+                  class="flex-1 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50">
+            @if (paiementEnCours) {
+              <span><i class="fas fa-spinner fa-spin"></i> Paiement...</span>
+            } @else {
+              <span><i class="fas fa-check"></i> Payer {{ panier.total }} Fcfa</span>
+            }
+          </button>
+        </div>
+      </div>
+    }
+    
+    <!-- Etape 4 : Vérification -->
+    @if (etape === 'verification') {
+      <div class="bg-white rounded-xl shadow-sm p-4 sm:p-5 text-center">
+        <div class="py-4">
+          <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            @if (paiementStatus === 'SUCCESS') {
+              <span class="text-3xl text-green-600">✅</span>
+            } @else {
+              <i class="fas fa-spinner fa-spin text-3xl text-blue-600"></i>
+            }
+          </div>
+          
+          <h3 class="text-lg font-semibold">
+            @if (paiementStatus === 'SUCCESS') {
+              Paiement confirmé !
+            } @else {
+              En attente de confirmation...
+            }
+          </h3>
+          
+          <p class="text-gray-600 text-sm mt-2">
+            @if (paiementStatus === 'SUCCESS') {
+              Votre paiement a été accepté.
+            } @else {
+              Veuillez confirmer le paiement sur votre téléphone.
+              <br>Référence: <strong>{{ referencePaiement }}</strong>
+            }
+          </p>
+          
+          @if (paiementStatus !== 'SUCCESS') {
+            <div class="mt-4 p-3 bg-gray-50 rounded-lg">
+              <p class="text-xs text-gray-500">
+                📱 Vous allez recevoir une notification sur votre téléphone.<br>
+                Confirmez le paiement pour finaliser votre commande.
+              </p>
+            </div>
+          }
+        </div>
+      </div>
+    }
+    
+  </div>
+</div>

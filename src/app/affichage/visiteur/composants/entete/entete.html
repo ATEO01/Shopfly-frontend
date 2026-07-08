@@ -1,0 +1,35 @@
+<header class="sticky top-0 z-40 bg-gradient-to-br from-blue-600 to-blue-800 shadow-md">
+  <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+    
+    <!-- Logo -->
+    <a routerLink="/accueil" class="flex items-center space-x-2 hover:opacity-80 transition">
+      <div class="w-10 h-10 text-white flex items-center justify-center">
+        <span class="text-xl">
+          <i class="fas fa-bag-shopping text-3xl"></i>
+        </span>
+      </div>
+      <span class="text-2xl font-bold text-white">{{ nomSite }}</span>
+    </a>
+    
+    <div class="flex items-center gap-4">
+      <!-- Pour les notifications -->
+      <app-notifications></app-notifications>
+      <!-- Bouton connexion / info utilisateur -->
+      <div *ngIf="!serviceAuth.estConnecteEtVerifie()">
+        <a routerLink="/authentification"
+           class="px-5 py-2 bg-white text-blue-600 hover:bg-blue-200 rounded-full font-semibold  transition">
+           Se connecter
+        </a>
+      </div>
+    
+      <div *ngIf="serviceAuth.estConnecteEtVerifie()" class="flex items-center gap-3">
+        <span class="text-gray-700">👋 {{ serviceAuth.getNomComplet() }}</span>
+        <button (click)="serviceAuth.deconnexion()"
+                class="px-4 py-2 border border-red-500 text-red-500 rounded-full text-sm hover:bg-red-50 transition">
+            Déconnexion
+        </button>
+      </div>  
+    </div>
+    
+  </div>
+</header>

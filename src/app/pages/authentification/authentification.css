@@ -1,0 +1,18 @@
+/* Assure que les animations fonctionnent bien */
+.relative {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Évite les problèmes de positionnement pendant l'animation */
+::ng-deep app-connexion,
+::ng-deep app-inscription {
+  display: block;
+  width: 100%;
+}
+
+/* Animation plus fluide */
+* {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

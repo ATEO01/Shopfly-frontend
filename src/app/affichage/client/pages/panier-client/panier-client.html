@@ -1,0 +1,156 @@
+<div class="min-h-screen bg-gray-50 pb-20">
+  <div class="container mx-auto px-3 sm:px-4 py-3 sm:py-4">
+    
+    <!-- Titre -->
+    <h1 class="text-xl sm:text-2xl font-bold text-gray-800 mb-4 sm:mb-5"><i class="fas fa-shopping-cart"></i> Mon panier</h1>
+    
+    <!-- Message d'erreur
+    @if (erreurMessage) {
+      <div class="bg-red-100 border border-red-400 text-red-700 px-3 py-2 sm:px-4 sm:py-3 rounded-lg mb-4 text-sm sm:text-base">
+        ❌ {{ erreurMessage }}
+      </div>
+    } -->
+    
+    <!-- Chargement -->
+    @if (chargement) {
+      <div class="flex justify-center py-12">
+        <div class="w-8 h-8 sm:w-10 sm:h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    }
+    
+    <!-- Panier vide -->
+    @if (!chargement && panier.items.length === 0) {
+      <div class="text-center py-12">
+        <span class="text-5xl sm:text-6xl"><i class="fas fa-shopping-cart"></i></span>
+        <p class="text-gray-500 mt-3 sm:mt-4 text-sm sm:text-base">Votre panier est vide</p>
+        <a routerLink="/client/produits" 
+           class="inline-block mt-4 px-4 sm:px-6 py-2 sm:py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-sm sm:text-base">
+          Découvrir nos produits
+        </a>
+      </div>
+    }
+    
+    <!-- Panier avec articles -->
+    @if (!chargement && panier.items.length > 0) {
+      <div class="flex flex-col lg:flex-row lg:gap-6">
+        
+        <!-- Liste des articles -->
+        <div class="flex-1 space-y-3">
+          @for (item of panier.items; track item.id) {
+            <div class="bg-white rounded-xl shadow-sm p-3 sm:p-4">
+              
+              <!-- Version mobile (colonne) -->
+              <div class="block lg:hidden">
+                <div class="flex justify-between items-start">
+                  <div class="flex-1">
+                    <h3 class="font-semibold text-gray-800 text-sm sm:text-base">{{ item.produitNom }}</h3>
+                    <div class="text-blue-600 font-bold text-base sm:text-lg mt-1">{{ item.prix }} Fcfa</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="font-bold text-gray-800 text-base sm:text-lg">{{ item.sousTotal }} Fcfa</div>
+                    <button (click)="supprimerArticle(item)" 
+                            class="text-red-500 text-xs hover:text-red-700 transition mt-1">
+                      Supprimer
+                    </button>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between mt-3">
+                @if (erreurMessage) {
+                  <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-4">
+                    ❌ {{ erreurMessage }}
+                  </div>
+                }
+                  <span class="text-red-500 text-xs">Quantité</span>
+                  <div class="flex items-center border rounded-lg overflow-hidden">
+                    <button (click)="diminuer(item)" 
+                            class="w-7 h-7 sm:w-8 sm:h-8 text-blue-600 hover:bg-gray-100 transition text-lg"
+                            [disabled]="chargement">
+                      -
+                    </button>
+                    <input type="number" 
+                           [value]="item.quantite"
+                           (change)="changerQuantite(item, $event)"
+                           min="1"
+                           class="w-12 sm:w-16 text-center border-x py-1 text-sm sm:text-base focus:outline-none focus:ring-0"
+                           [disabled]="chargement">
+                    <button (click)="augmenter(item)" 
+                            class="w-7 h-7 sm:w-8 sm:h-8 text-blue-600 hover:bg-gray-100 transition text-lg"
+                            [disabled]="chargement">
+                      +
+                    </button>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Version desktop (ligne) -->
+              <div class="hidden lg:flex lg:justify-between lg:items-center">
+                <div class="flex-1">
+                  <h3 class="font-semibold text-gray-800">{{ item.produitNom }}</h3>
+                  <div class="text-blue-600 font-bold">{{ item.prix }} Fcfa</div>
+                </div>
+                <div class="flex items-center gap-4">
+                  <div class="flex items-center border rounded-lg overflow-hidden">
+                    <button (click)="diminuer(item)" 
+                            class="w-8 h-8 text-blue-600 hover:bg-gray-100 transition"
+                            [disabled]="chargement">
+                      -
+                    </button>
+                    <input type="number" 
+                           [value]="item.quantite"
+                           (change)="changerQuantite(item, $event)"
+                           min="1"
+                           class="w-16 text-center border-x py-1 focus:outline-none focus:ring-0"
+                           [disabled]="chargement">
+                    <button (click)="augmenter(item)" 
+                            class="w-8 h-8 text-blue-600 hover:bg-gray-100 transition"
+                            [disabled]="chargement">
+                      +
+                    </button>
+                  </div>
+                  <div class="w-24 text-right font-bold">{{ item.sousTotal }} Fcfa</div>
+                  <button (click)="supprimerArticle(item)" 
+                          class="text-red-500 hover:text-red-700 transition">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+              
+            </div>
+          }
+          
+          <!-- Bouton vider le panier -->
+          <button (click)="viderPanier()" 
+                  class="w-full p-4 rounded-lg bg-red-500 text-white text-sm hover:bg-red-700 transition mt-2"
+                  [disabled]="chargement">
+            <i class="fas fa-trash"></i> Vider le panier
+          </button>
+        </div>
+        
+        <!-- Résumé (responsive) -->
+        <div class="mt-5 lg:mt-0 lg:w-80">
+          <div class="bg-white rounded-xl shadow-sm p-4 sm:p-5 sticky top-20">
+            <h2 class="font-bold text-base sm:text-lg text-gray-800 mb-3 sm:mb-4">Résumé de la commande</h2>
+            
+            <div class="flex justify-between py-2 text-gray-600 text-sm sm:text-base">
+              <span>Nombre d'articles</span>
+              <span>{{ getNombreArticles() }}</span>
+            </div>
+            
+            <div class="flex justify-between py-2 border-t border-gray-200 mt-2 pt-2">
+              <span class="font-bold text-gray-800">Total</span>
+              <span class="font-bold text-lg sm:text-xl text-blue-600">{{ getTotal() }} Fcfa</span>
+            </div>
+            
+            <button (click)="passerCommande()"
+                    class="w-full mt-4 sm:mt-6 py-2 sm:py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition text-sm sm:text-base"
+                    [disabled]="chargement">
+              <i class="fas fa-truck"></i> Passer la commande
+            </button>
+          </div>
+        </div>
+        
+      </div>
+    }
+    
+  </div>
+</div>

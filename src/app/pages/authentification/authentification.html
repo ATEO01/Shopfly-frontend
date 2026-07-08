@@ -1,0 +1,33 @@
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
+  <div class="container mx-auto max-w-6xl">
+    <div class="relative overflow-hidden rounded-2xl shadow-2xl bg-white min-h-[600px]">
+      
+      <!-- Conteneur relatif pour l'animation -->
+      <div class="relative">
+        
+        <!-- FORMULAIRE DE CONNEXION -->
+        <div 
+          *ngIf="estModeConnexion()" 
+          class="w-full"
+        >
+          <app-connexion 
+            (basculerVersInscription)="basculerMode()"
+            (connexionReussie)="onConnexionReussie()"
+          />
+        </div>
+
+        <!-- FORMULAIRE D'INSCRIPTION -->
+        <div 
+          *ngIf="!estModeConnexion()"
+          class="w-full"
+        >
+          <app-inscription 
+            (basculerVersConnexion)="basculerMode()"
+            (inscriptionReussie)="onInscriptionReussie()"
+          />
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
